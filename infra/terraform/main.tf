@@ -1,12 +1,5 @@
-data "aws_vpc" "default" {
-  default = true
-}
-
-data "aws_subnets" "default" {
-  filter {
-    name   = "vpc-id"
-    values = [data.aws_vpc.default.id]
-  }
+data "aws_subnet" "app" {
+  id = "subnet-0ba65a1a55573a8ed"
 }
 
 data "aws_ami" "amazon_linux" {
@@ -27,7 +20,7 @@ data "aws_ami" "amazon_linux" {
 resource "aws_security_group" "app" {
   name        = "${var.project_name}-app"
   description = "Allow public HTTP traffic to the PowerTerm app."
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = data.aws_subnet.app.vpc_id
 
   ingress {
     description = "HTTP"
@@ -60,7 +53,7 @@ resource "aws_ssm_parameter" "session_secret" {
 resource "aws_instance" "app" {
   ami                         = data.aws_ami.amazon_linux.id
   instance_type               = var.instance_type
-  subnet_id                   = sort(data.aws_subnets.default.ids)[0]
+  subnet_id                   = data.aws_subnet.app.id
   vpc_security_group_ids      = [aws_security_group.app.id]
   iam_instance_profile        = var.ec2_instance_profile_name
   associate_public_ip_address = true
