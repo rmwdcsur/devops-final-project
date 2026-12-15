@@ -42,11 +42,12 @@ elif [ "$(docker inspect --format '{{.State.Running}}' ${project_name}-mysql)" !
 fi
 
 for attempt in $(seq 1 60); do
-  if docker exec ${project_name}-mysql mysqladmin ping --silent; then
+  if docker exec -e MYSQL_PWD="$db_password" ${project_name}-mysql \
+    mysql --user=root --batch --skip-column-names --execute='SELECT 1' >/dev/null 2>&1; then
     break
   fi
   if [ "$attempt" -eq 60 ]; then
-    echo "MySQL did not become ready before app deployment" >&2
+    echo "MySQL did not accept the configured root password; verify DB_PASSWORD matches the password used to initialize the persistent database volume." >&2
     exit 1
   fi
   sleep 2
