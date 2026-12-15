@@ -1,0 +1,82 @@
+<div class="container p-4">
+    <div class="row">
+        <div class="col-md-4 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    Buscar Médico:
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="buscarMedico" name="buscarMedico"
+                            placeholder="Nombre o Apellido" autofocus>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="btnBuscar">
+                        Buscar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    Buscar Médico:
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="buscarMedico" name="buscarMedico"
+                            placeholder="Nombre o Apellido" autofocus>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="btnBuscar">
+                        Buscar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div>
+    <label class="form-control" id="label-nombre-apellido">"Nombre y apellido"</label>
+</div>
+
+<script type="text/javascript">
+    // EVENT LISTENERS
+    document.querySelector("#btnBuscar").addEventListener("click", printMatricula);
+    document.querySelector("#buscarMedico").addEventListener("keypress", (event) => {
+        if (event.keyCode === 13) { // key code of the keybord key
+            event.preventDefault();
+            printMatricula();
+        }
+    });
+
+    function printMatricula() {
+        let texto_a_buscar = document.getElementById("buscarMedico").value;
+        //document.getElementById("matricula").value = texto_a_buscar;
+        console.log("Buscar: " + texto_a_buscar);
+        document.getElementById("label-nombre-apellido").textContent = "Ningún médico encontrado con \"" + texto_a_buscar + "\"";
+        buscarMedico(texto_a_buscar);
+    };
+
+    const buscarMedico = async (textoBusqueda) => {
+        const myBody = {
+            "LastIndex": 0,
+            "ResultQuantity": 1,
+            "SearchByName": true,
+            "SearchCriteria": textoBusqueda
+        };
+        const response = await fetch('{{api.directoryBase}}StaffService/SearchDoctors', {
+            method: 'POST',
+            body: JSON.stringify(myBody), // string or object
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (response.ok) {
+            const requestResult = await response.json();
+            let medico = requestResult.result.doctors[0];
+            if (!medico) {
+                document.getElementById("label-nombre-apellido").textContent = "Ningún médico encontrado con \"" + textoBusqueda + "\"";
+                return;
+            }
+            document.getElementById("label-nombre-apellido").textContent = medico.firstName + " " + medico.secondName + " " + medico.firstSurname + " " + medico.secondSurname;
+        }
+    };
+
+</script>

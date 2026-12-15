@@ -1,0 +1,20 @@
+<div class="container">
+
+</div>
+
+<table class="table table-striped">
+        <tr>            
+            <th>Fecha</th>
+            <th>Motivo</th>
+            <th>Registrado</th>
+            <th>Usuario</th>
+        </tr>
+        {{#each reclamos}}
+        <tr>            
+            <td>{{fecha}}</td>
+            <td>{{motivo}}</td>
+            <td>{{timeago fecha_reclamo}}</td>
+            <td>{{username}}</td>
+        </tr>
+        {{/each}}    
+</table>

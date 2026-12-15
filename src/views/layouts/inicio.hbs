@@ -1,0 +1,123 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <div>
+        <h2 class="text-center mb-3 dashboard-title">Dashboard</h2>
+    </div>
+{{#if emergencyStatsUnavailable}}
+<div class="container">
+    <div class="alert alert-warning" role="alert">
+        Emergency dashboard statistics are unavailable. Check the configured medical API URL; local call and claim totals remain available.
+    </div>
+</div>
+{{/if}}
+<div class="container p-4">
+    <div class="row">
+        <div class="col md-4">
+            <div class="card-header text-white bg-danger">HEMOTERAPIA</div>
+            <div class="counter-box bg-danger" style="max-width: 18rem;">
+                <div class="card-body">
+                    <i class="fa fa-syringe"></i>
+                    <h1 class="text-center text-white counter">0</h1>
+                    <p class="card-text text-white text-center">(Donantes)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col md-4">
+            <div class="card-header text-white bg-secondary">EMERGENCIA (en curso)</div>
+            <div class="counter-box bg-secondary" style="max-width: 18rem;">
+                <div class="card-body">
+                    <i class="fa fa-stethoscope"></i>
+                    <h1 class="text-center text-white counter">{{#if emergencyStatsUnavailable}}N/D{{else}}{{pacientes_curso}}{{/if}}</h1>
+                    <p class="card-text text-white text-center">(Pacientes)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col md-4">
+            <div class="card-header text-white bg-info">EMERGENCIA (en espera)</div>
+            <div class="counter-box bg-info" style="max-width: 18rem;">                
+                <div class="card-body">
+                    <i class="fa fa-clock"></i>
+                    <h5 class="text-center text-white counter">{{#if emergencyStatsUnavailable}}N/D{{else}}{{cant_pacientes_espera}}{{/if}}</h5>
+                    <p class="card-text text-white text-center">(Personas)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col md-4">
+            <div class="card bg-light mb-3" style="max-width: 18rem;">
+                <div class="card-header">EMERGENCIAS (Cerradas)</div>
+                <div class="counter-box bg-light">
+                <div class="card-body">
+                    <i class="fa fa-flag-checkered"></i>                    
+                    <h5 class="card-title text-muted counter">{{#if emergencyStatsUnavailable}}N/D{{else}}{{consultas_cerradas}}{{/if}}</h5>
+                    <p class="card-text">(Hoy)</p>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container p-4">
+    <div class="row">
+        <div class="col md-4">
+            <div class="card-header text-white bg-success">POLICLINICAS (Consultas)</div>
+            <div class="counter-box bg-success" style="max-width: 18rem;">
+                <div class="card-body">
+                    <i class="fa fa-user-doctor"></i>
+                    <h1 class="text-center text-white counter">{{#if emergencyStatsUnavailable}}N/D{{else}}{{cant_polys}}{{/if}}</h1>
+                    <p class="card-text text-white">(Hoy)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col md-4">
+            <div class="card-header text-white bg-dark">LLAMADOS</div>
+            <div class="counter-box bg-dark" style="max-width: 18rem;">
+                <div class="card-body">
+                    <i class="fa fa-phone"></i>
+                    <h1 class="text-center text-white counter">{{ total_llamados }}</h1>
+                    <p class="card-text text-white text-center">(Mes)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col md-4">
+            <div class="card-header text-white bg-warning">RECLAMOS</div>
+            <div class="counter-box bg-warning" style="max-width: 18rem;">
+                <div class="card-body">
+                    <i class="fa fa-thumbs-down"></i>
+                    <h1 class="text-center text-white counter">{{ total_reclamos }}</h1>
+                    <p class="card-text text-white text-center">(Total)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col md-4">
+            <div class="card-header text-white bg-primary">EMERGENCIAS (Cerradas)</div>
+            <div class="counter-box bg-primary mb-3" style="max-width: 18rem;">                
+                <div class="card-body">
+                    <i class="fa fa-list-check"></i>
+                    <h1 class="text-center text-white counter">{{#if emergencyStatsUnavailable}}N/D{{else}}{{consultas_cerradas_ayer}}{{/if}}</h1>
+                    <p class="card-text text-white text-center">(Ayer)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+
+    $(document).ready(function () {
+
+        $('.counter').each(function () {
+            $(this).prop('Counter', 0).animate({
+                Counter: $(this).text()
+            }, {
+                duration: 1200,
+                easing: 'swing',
+                step: function (now) {
+                    $(this).text(Math.ceil(now));
+                }
+            });
+        });
+
+    });
+
+</script>

@@ -1,0 +1,247 @@
+<div class="container p-4">
+    <div class="row">
+        <div class="col-md-4 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    Buscar Socio:
+                    <div class="form-group">
+                        <input type="number" class="form-control" id="matricula_socio" name="matricula_socio"
+                            placeholder="Ingrese una matrícula...">
+                    </div>
+                    <button class="btn btn-primary btn-block" id="btnBuscar">
+                        Buscar
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mx-auto" id="componenteBuscarMedico" hidden="true">
+            <div class="card">
+                <div class="card-body">
+                    Buscar Médico:
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="buscarMedico" name="buscarMedico"
+                            placeholder="Nombre o Apellido">
+                    </div>
+                    <button class="btn btn-info btn-block" id="btnBuscarMedico">
+                        Buscar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="spinner">
+    
+</div>
+
+<div class="container p-4">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <form action="/llamados/nuevo" method="POST">
+                        <div class="form-group" id="elementoMedico" hidden="true">
+                            <input type="text" class="form-control" name="medico_id" id="medico_id" hidden="true">
+                            <input type="text" class="form-control" name="medico_apellido" id="medico_apellido" hidden="true">
+                            Médico de Guardia:
+                            <label class="form-control" id="label-medico"></label>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" class="form-control" name="matricula" id="matricula" hidden="true">
+                            <input type="text" class="form-control" name="socio_id" id="socio_id" hidden="true">
+                            Solicitante:
+                            <label class="form-control" id="label-nombre-apellido">Nombre y apellido</label>
+                            <label class="form-control" id="costo">Costo</label>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" class="form-control" name="telefono" placeholder="Tel." maxlength="20" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" class="form-control" name="direccion" placeholder="Dirección" maxlength="64" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea maxlength="256" name="motivo" rows="3" class="form-control"
+                                placeholder="Motivo del llamado" required></textarea>
+                        </div>
+                        {{!-- <div class="form-group">
+                            <input type="text" class="form-control" name="medico" placeholder="Médico">
+                        </div> --}}
+
+                        <div class="row">
+                            <div class="col">
+                                <button class="btn btn-success btn-block" id="btn-guardar">
+                                    Guardar
+                                </button>
+                            </div>
+                            <div class="col">
+                                <a href="/llamados" class="btn btn-danger btn-block">Cancelar</a>
+                                {{!-- <button class="btn btn-danger btn-block">
+                                    Cancelar
+                                </button> --}}
+                            </div>
+
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    // EVENT LISTENERS SOCIO
+    document.querySelector("#btnBuscar").addEventListener("click", iSocio);
+    document.querySelector("#matricula_socio").addEventListener("keypress", (event) => {
+        if (event.keyCode === 13) { // key code of the keybord key
+            event.preventDefault();
+            iSocio();
+        }
+    });
+    // EVENT LISTENERS Medico
+    document.querySelector("#btnBuscarMedico").addEventListener("click", iMedico);
+    document.querySelector("#buscarMedico").addEventListener("keypress", (event) => {
+        if (event.keyCode === 13) { // key code of the keybord key
+            event.preventDefault();
+            iMedico();
+        }
+    });
+ 
+    function iSocio() {
+        let matricula = document.getElementById("matricula_socio").value;
+        // cargo al formulario la matricula buscada/encontrada
+        document.getElementById("matricula").value = matricula;
+        buscarSocio(matricula);
+    };
+ 
+    const buscarSocio = async (unaMatricula) => {
+        // Adding spinner
+        document.getElementById('spinner').innerHTML = "<div class=\"loading\">Loading&#8230;</div>";
+
+        let estadoSocio = true;
+        const myBody = {
+            "LastIndex": 0,
+            "ResultQuantity": 1,
+            "searchByName": false,
+            "SearchByRegistrationNumber": true,
+            "SearchCriteria": unaMatricula
+        };
+        const response = await fetch('{{api.directoryBase}}CheckoutAppService/SearchMembers', {
+            method: 'POST',
+            body: JSON.stringify(myBody), // string or object
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (response.ok) {
+            const requestResult = await response.json();
+            let socio = requestResult.result.members[0];
+            if (!socio) {
+                document.getElementById("label-nombre-apellido").textContent = "No se encontró un socio con esa matrícula.";
+                document.getElementById("componenteBuscarMedico").hidden = true;
+                document.getElementById("btn-guardar").disabled = true;
+                document.getElementById('spinner').innerHTML = "";
+                return;
+            }
+            document.getElementById("label-nombre-apellido").textContent = socio.firstName + " " + socio.secondName + " " + socio.firstSurname + " " + socio.secondSurname;
+            document.getElementById("socio_id").value = socio.id;
+            // Muestro el componente para Buscar Medico
+            document.getElementById("componenteBuscarMedico").hidden = false;
+            //document.getElementById("costo").innerText = 'Nuevo';
+            // llamar funcion para ver costo
+            let categoria = await getCategory(socio.id);
+            //console.log(categoria);
+            consultarCosto(unaMatricula, categoria);            
+        }
+        document.getElementById('spinner').innerHTML = "";
+    };
+ 
+    // Funcion para obtener categoria de un socio
+        const getCategory = async (unSocioId, callBack) => {
+        const myBody = {
+            "Id": unSocioId            
+        };
+        const response = await fetch('{{api.directoryBase}}MembersService/GetMember', {
+            method: 'POST',
+            body: JSON.stringify(myBody), // string or object
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (response.ok) {
+            const requestResult = await response.json();
+            let category = requestResult.result.category;
+            category = category.trim();
+            // Logica para Socios dados de baja
+            estadoSocio = requestResult.result.status;
+            return category;
+        }
+    };
+ 
+    const consultarCosto = async (unaMatricula, unaCategoria) => {
+        // La Categoria BPS PASIVOS tiene un llamado gratis por MES
+        //console.log(unaCategoria);
+        if (unaCategoria == "BPS PASIVOS") {
+            //console.log("entro al if (" + unaCategoria + ")");
+            const myBody = {
+                "matricula": unaMatricula
+            };
+            const response = await fetch('costoLlamado', {
+                method: 'POST',
+                body: JSON.stringify(myBody),
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (response.ok) {
+                const requestResult = await response.text();
+                document.getElementById("costo").innerText = requestResult;
+            }
+        } else {
+            document.getElementById("costo").innerText = 'Tiene Costo!';
+        }
+        var btnGuardar = document.getElementById("btn-guardar");
+        if (estadoSocio == false) {
+            document.getElementById("costo").innerHTML = '<p style="background-color:yellow">Socio de baja sin cobertura!</p>';            
+            btnGuardar.setAttribute('disabled', 'true');
+        } else {
+            btnGuardar.disabled = false;
+        }
+    };
+ 
+    function iMedico() {
+        let texto_a_buscar = document.getElementById("buscarMedico").value;
+        document.getElementById("label-medico").textContent = "Ningún médico encontrado con \"" + texto_a_buscar + "\"";
+        buscarMedico(texto_a_buscar);
+    };
+ 
+    const buscarMedico = async (textoBusqueda) => {
+        const myBody = {
+            "LastIndex": 0,
+            "ResultQuantity": 1,
+            "SearchByName": true,
+            "SearchCriteria": textoBusqueda
+        };
+        const response = await fetch('{{api.directoryBase}}StaffService/SearchDoctors', {
+            method: 'POST',
+            body: JSON.stringify(myBody), // string or object
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (response.ok) {
+            const requestResult = await response.json();
+            let medico = requestResult.result.doctors[0];
+            if (!medico) {
+                document.getElementById("label-medico").textContent = "Ningún médico encontrado con \"" + textoBusqueda + "\"";
+                return;
+            }
+            document.getElementById("label-medico").textContent = medico.firstName + " " + medico.secondName + " " + medico.firstSurname + " " + medico.secondSurname;
+            document.getElementById("medico_apellido").value = medico.firstSurname;
+            document.getElementById("elementoMedico").hidden = false;
+            // cargo al formulario el id del Medico
+            document.getElementById("medico_id").value = medico.id;
+        }
+    };
+ 
+</script>

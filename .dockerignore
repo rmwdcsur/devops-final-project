@@ -1,0 +1,9 @@
+.git
+.github
+.terraform
+infra
+node_modules
+test
+.env
+npm-debug.log
+terraform.tfstate*

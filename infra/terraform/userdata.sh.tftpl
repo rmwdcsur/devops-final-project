@@ -1,0 +1,78 @@
+#!/bin/bash
+set -euo pipefail
+
+dnf install -y docker awscli
+systemctl enable --now docker
+systemctl enable --now amazon-ssm-agent
+if ! docker network inspect ${project_name} >/dev/null 2>&1; then
+  docker network create ${project_name} >/dev/null
+fi
+docker volume create ${project_name}-mysql >/dev/null
+
+cat > /opt/${project_name}-deploy.sh <<'DEPLOY_SCRIPT'
+#!/bin/bash
+set -euo pipefail
+
+image="$1"
+db_password="$(aws ssm get-parameter --region ${aws_region} --name '${db_password_parameter}' --with-decryption --query Parameter.Value --output text)"
+session_secret="$(aws ssm get-parameter --region ${aws_region} --name '${session_secret_parameter}' --with-decryption --query Parameter.Value --output text)"
+
+docker pull "$image"
+schema_container="$(docker create "$image")"
+docker cp "$schema_container:/app/database/schema.sql" /opt/${project_name}-schema.sql
+docker rm "$schema_container" >/dev/null
+if [ ! -s /opt/${project_name}-schema.sql ]; then
+  echo "The application image does not contain database/schema.sql" >&2
+  exit 1
+fi
+
+if ! docker container inspect ${project_name}-mysql >/dev/null 2>&1; then
+  docker run -d \
+    --name ${project_name}-mysql \
+    --restart unless-stopped \
+    --network ${project_name} \
+    --volume ${project_name}-mysql:/var/lib/mysql \
+    -e MYSQL_ROOT_PASSWORD="$db_password" \
+    -e MYSQL_DATABASE=powerterm_web_db \
+    -e MYSQL_USER=powerterm \
+    -e MYSQL_PASSWORD="$db_password" \
+    mysql:8.0
+elif [ "$(docker inspect --format '{{.State.Running}}' ${project_name}-mysql)" != "true" ]; then
+  docker start ${project_name}-mysql >/dev/null
+fi
+
+for attempt in $(seq 1 60); do
+  if docker exec ${project_name}-mysql mysqladmin ping --silent; then
+    break
+  fi
+  if [ "$attempt" -eq 60 ]; then
+    echo "MySQL did not become ready before app deployment" >&2
+    exit 1
+  fi
+  sleep 2
+done
+
+docker exec -e MYSQL_PWD="$db_password" -i ${project_name}-mysql \
+  mysql --user=root < /opt/${project_name}-schema.sql
+
+if docker container inspect ${project_name}-app >/dev/null 2>&1; then
+  docker rm -f ${project_name}-app >/dev/null
+fi
+docker run -d \
+  --name ${project_name}-app \
+  --restart unless-stopped \
+  --network ${project_name} \
+  -p 80:4000 \
+  -e NODE_ENV=production \
+  -e PORT=4000 \
+  -e SESSION_SECRET="$session_secret" \
+  -e DB_HOST=${project_name}-mysql \
+  -e DB_USER=powerterm \
+  -e DB_PASSWORD="$db_password" \
+  -e DB_NAME=powerterm_web_db \
+  -e DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true \
+  -e MOCK_DIRECTORY_API=${mock_directory_api} \
+  -e API_URL='${api_url}' \
+  "$image"
+DEPLOY_SCRIPT
+chmod 700 /opt/${project_name}-deploy.sh

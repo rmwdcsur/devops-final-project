@@ -1,0 +1,83 @@
+<div class="container">
+
+</div>
+
+<table class="table table-striped">
+    {{#if user}}
+        <tr>
+            {{!-- <th>#</th> --}}
+            <th>Fecha</th>
+            <th>Matricula</th>
+            <th>Telefono</th>
+            <th>Direccion</th>
+            <th>Motivo</th>
+            <th>Medico</th>
+            <th>Clave Roja</th>
+            <th>Usuario</th>
+            <th>Registrado</th>
+            <th>Acciones</th>
+        </tr>
+        {{#each llamados}}
+        <tr>
+            {{!-- <td>{{id}}</td> --}}
+            <td>{{fecha}}</td>
+            <td>{{matricula}}</td>
+            <td>{{telefono}}</td>
+            <td>{{direccion}}</td>
+            <td>{{motivo}}</td>
+            <td>Dr(a). {{medico_apellido}}</td>
+            <td>{{clave_roja}}</td>
+            <td>{{username}}</td>
+            <td>{{timeago fecha_llamada}}</td>
+            <td>
+                {{#unless clave_roja}}
+                    <a href="/llamados/claveRoja/{{id}}" class="btn btn-danger">
+                        C.Roja
+                        <i class="fa-solid fa-truck-medical"></i>
+                    </a>
+                {{else}}                    
+                    <button class="btn btn-danger" disabled>
+                        C.Roja
+                        <i class="fa-solid fa-truck-medical"></i>
+                    </button>
+                {{/unless}}
+                <a href="/reclamos/nuevo/{{id}}" class="btn btn-secondary">
+                    Reclamo
+                    <i class="fa-regular fa-thumbs-down"></i>
+                </a>
+                <a href="/reclamos/listar/{{id}}" class="btn btn-info">                                      
+                    <i class="fa fa-eye"></i>
+                    Reclamos
+                </a>
+            </td>
+        </tr>
+        {{/each}}
+    {{else}}
+        <tr>
+            {{!-- <th>#</th> --}}
+            <th>Fecha</th>
+            <th>Matricula</th>
+            <th>Telefono</th>
+            <th>Direccion</th>
+            <th>Motivo</th>
+            <th>Medico</th>
+            <th>Clave Roja</th>
+            <th>Usuario</th>
+            <th>Registrado</th>        
+        </tr>
+        {{#each llamados}}
+        <tr>
+            {{!-- <td>{{id}}</td> --}}
+            <td>{{fecha}}</td>
+            <td>{{matricula}}</td>
+            <td>{{telefono}}</td>
+            <td>{{direccion}}</td>
+            <td>{{motivo}}</td>
+            <td>Dr(a). {{medico_apellido}}</td>
+            <td>{{clave_roja}}</td>
+            <td>{{username}}</td>
+            <td>{{timeago fecha_llamada}}</td>
+        </tr>
+        {{/each}}
+    {{/if}}
+</table>

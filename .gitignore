@@ -1,0 +1,8 @@
+node_modules/
+.env
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+npm-debug.log*

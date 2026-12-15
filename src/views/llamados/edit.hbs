@@ -1,0 +1,58 @@
+<div class="container p-4">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <form action="/llamados/edit/{{llamado.id}}" method="POST">
+                        <div class="form-group">
+                            Médico de Guardia:
+                            <input type="text" class="form-control" value="Datos del médico" name="medico_id" id="medico_id">
+                        </div>
+                        <div class="form-group" id="elementoMedico">                            
+                            <label class="form-control" id="label-medico"> (Cód.): {{llamado.medico_id}} </label>
+                        </div>  
+                        <div class="form-group">
+                            Solicitante:
+                            <label class="form-control" id="matricula"> (Matricula): {{llamado.matricula}} </label>
+                        </div>                  
+                        <div class="form-group">                                                        
+                            <label class="form-control" id="label-nombre-apellido">Nombre y apellido</label>
+                        </div>
+                        <div class="form-group">
+                            Teléfono:
+                            <input type="text" class="form-control" value="{{llamado.telefono}}" name="telefono">
+                        </div>
+                        <div class="form-group">
+                            Dirección:
+                            <input type="text" class="form-control" value="{{llamado.direccion}}" name="direccion">
+                        </div>
+                        <div class="form-group">
+                            Motivo:
+                            <textarea name="motivo" rows="3" class="form-control"
+                                > {{llamado.motivo}} </textarea>
+                        </div>
+                        {{!-- <div class="form-group">
+                            <input type="text" class="form-control" name="medico" placeholder="Médico">
+                        </div> --}}
+
+                        <div class="row">
+                            <div class="col">
+                                <button class="btn btn-success btn-block">
+                                    Guardar
+                                </button>                            
+                            </div>
+                            <div class="col">
+                                <a href="/llamados" class="btn btn-danger btn-block">Cancelar</a>
+{{!--                                 <button class="btn btn-danger btn-block">
+                                    Cancelar
+                                </button> --}}
+                            </div>
+
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

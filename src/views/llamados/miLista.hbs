@@ -1,0 +1,45 @@
+<div class="container">
+</div>
+
+<table class="table table-striped">
+    {{#if llamados}}
+    <tr>
+        <th>#</th>
+        <th>Fecha</th>
+        <th>Matricula</th>        
+        <th>Telefono</th>
+        <th>Direccion</th>
+        <th>Motivo</th>
+        <th>Medico</th>
+        <th>Registrado</th>
+        <th>Acciones</th>
+    </tr>
+    {{/if}}
+
+    {{#each llamados}}
+    <tr>
+        <td>{{id}}</td>
+        <td>{{fecha}}</td>
+        <td>{{matricula}}</td>        
+        <td>{{telefono}}</td>
+        <td>{{direccion}}</td>
+        <td>{{motivo}}</td>
+        <td>Dr(a). {{medico_apellido}}</td>
+        <td>{{timeago fecha_llamada}}</td>
+        <td>
+            <a href="/llamados/edit/{{id}}" class="btn btn-warning">Editar</a>
+            <a href="/llamados/delete/{{id}}" class="btn btn-danger">Borrar</a>
+        </td>
+    </tr>
+    {{else}}
+    <div class="col-md-4 mx-auto">
+        <div class="card card-body text-center">
+            <p> No tiene Llamados registrados con su usuario.</p>
+            <a href="/llamados/nuevo">Registre uno aquí!</a>
+        </div>
+    </div>
+    <div class="container p-4">
+
+    </div>
+    {{/each}}
+</table>
